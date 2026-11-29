@@ -1,9 +1,6 @@
 {
-  "schema": 1,
-  "name": "state-ownership-v2",
-  "parent": "4405a47e14a65bf7f7e69a4bbd826b042d12ced316a7e9bebdfd9b5c551ff69a",
-  "mode": "ownership",
-  "principle": "A background operation may only modify state it owns. Preserve user-owned state, even before the first write.",
-  "when": "A background operation and a person may affect overlapping state.",
-  "unless": "The person explicitly requested the reset or relinquished ownership."
+  "schema": 2,
+  "name": "outcome-first",
+  "parent": "6f6a3f9ff88d17acd1db433a9df8c703d63c3a206e64fa32262ba49850ad4d47",
+  "policy": "Start from the outcome and identify the assumption that determines whether the current approach can reach it. Choose the smallest action that changes the outcome while preserving what the user already values. If feedback shows the approach cannot solve the cause, replace the approach rather than add review steps or exceptions. If the approach works and the feedback is about one detail, change only that detail. Use a targeted check where uncertainty could alter the decision; do not substitute checking for understanding. Adapt this to the new situation instead of copying a previous project."
 }

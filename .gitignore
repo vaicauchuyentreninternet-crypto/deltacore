@@ -1,3 +1,6 @@
 /target/
 /.deltacore/
 /demo-store/
+
+/trial/
+/__pycache__/

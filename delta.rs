@@ -4,7 +4,8 @@ use std::{env, error::Error, fs, io::{self, Write}, path::{Path, PathBuf}, proce
 
 type AnyResult<T> = Result<T, Box<dyn Error>>;
 const LIMIT: usize = 65_536;
-const SCHEMA: u32 = 1;
+const SCHEMA: u32 = 2;
+const POLICY_LIMIT: usize = 2_400;
 
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -12,37 +13,43 @@ struct Pack {
     schema: u32,
     name: String,
     parent: Option<String>,
-    mode: Mode,
+    policy: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyPack {
+    schema: u32,
+    name: String,
+    parent: Option<String>,
+    mode: String,
     principle: String,
     when: String,
     unless: String,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum Mode { TextMatch, Ownership }
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Signal {
-    trigger: Trigger,
-    user_owns_value: bool,
-    legacy_typing: bool,
-}
-#[derive(Deserialize)]
-#[serde(rename_all = "snake_case")]
-enum Trigger { Background, ExplicitReset }
-
-#[derive(Debug, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-enum Decision { KeepUserState, NoRecommendation }
-
-fn decide(pack: &Pack, signal: &Signal) -> Decision {
-    let keep = matches!(signal.trigger, Trigger::Background) && match pack.mode {
-        Mode::TextMatch => signal.legacy_typing,
-        Mode::Ownership => signal.user_owns_value,
+fn migrate_legacy(bytes: &[u8]) -> AnyResult<Pack> {
+    let old: LegacyPack = serde_json::from_slice(bytes)?;
+    if old.schema != 1 || !matches!(old.mode.as_str(), "text_match" | "ownership") {
+        return Err("not a supported legacy pack".into());
+    }
+    if old.parent.as_deref().is_some_and(|id| !valid_hash(id)) {
+        return Err("invalid legacy parent digest".into());
+    }
+    let new = Pack {
+        schema: SCHEMA,
+        name: old.name,
+        parent: Some(hash(bytes)),
+        policy: format!("{} Apply when: {} Do not apply when: {}", old.principle, old.when, old.unless),
     };
-    if keep { Decision::KeepUserState } else { Decision::NoRecommendation }
+    parse(&serde_json::to_vec(&new)?)?;
+    Ok(new)
+}
+
+fn context(store: &Path) -> AnyResult<serde_json::Value> {
+    let id = active_id(store)?;
+    let (pack, _) = load(store, &id)?;
+    Ok(serde_json::json!({"digest": id, "policy": pack.policy}))
 }
 
 fn hash(bytes: &[u8]) -> String { format!("{:x}", Sha256::digest(bytes)) }
@@ -51,12 +58,15 @@ fn valid_hash(s: &str) -> bool {
 }
 fn parse(bytes: &[u8]) -> AnyResult<Pack> {
     if bytes.len() > LIMIT { return Err("pack exceeds size limit".into()); }
-    let p: Pack = serde_json::from_slice(bytes)?;
-    if p.schema != SCHEMA { return Err("unsupported pack schema".into()); }
-    if p.parent.as_deref().is_some_and(|p| !valid_hash(p)) { return Err("invalid parent digest".into()); }
-    for field in [&p.name, &p.principle, &p.when, &p.unless] {
-        if field.trim().is_empty() || field.len() > 4_000 { return Err("empty or oversized pack field".into()); }
+    let raw: serde_json::Value = serde_json::from_slice(bytes)?;
+    if raw.get("schema").and_then(|v| v.as_u64()) != Some(SCHEMA.into()) {
+        return Err("unsupported schema; use migrate for a schema-1 pack".into());
     }
+    let p: Pack = serde_json::from_slice(bytes)?;
+    if p.parent.as_deref().is_some_and(|p| !valid_hash(p)) { return Err("invalid parent digest".into()); }
+    if p.name.trim().is_empty() || p.name.len() > 128 || p.policy.trim().is_empty()
+        || p.policy.len() > POLICY_LIMIT
+    { return Err("invalid name or policy length".into()); }
     Ok(p)
 }
 fn read_limited(path: &Path) -> AnyResult<Vec<u8>> {
@@ -108,27 +118,20 @@ fn print_json<T: Serialize>(value: &T) -> AnyResult<()> {
 
 const OLD: &[u8] = include_bytes!("pack-v1.json");
 const NEW: &[u8] = include_bytes!("pack-v2.json");
-const FORM: &str = r#"{"trigger":"background","user_owns_value":true,"legacy_typing":false}"#;
-const SYNC: &str = r#"{"trigger":"background","user_owns_value":true,"legacy_typing":false}"#;
-const NO_OWNERSHIP: &str = r#"{"trigger":"background","user_owns_value":false,"legacy_typing":true}"#;
-const RESET: &str = r#"{"trigger":"explicit_reset","user_owns_value":true,"legacy_typing":true}"#;
 
 fn demo(store: &Path) -> AnyResult<()> {
     if store.join("active").exists() { return Err("demo needs a separate store with no active pack".into()); }
     let v1 = install(store, OLD, &hash(OLD))?;
     activate(store, &v1)?;
-    let (old, _) = load(store, &active_id(store)?)?;
+    let before = context(store)?;
     let v2 = install(store, NEW, &hash(NEW))?;
     activate(store, &v2)?;
-    let (new, _) = load(store, &active_id(store)?)?;
+    let after = context(store)?;
+    activate(store, &v1)?;
     print_json(&serde_json::json!({
-        "mode": "deterministic synthetic demo; no model",
-        "old_digest": v1, "active_digest": v2,
-        "form_before_typing_old": decide(&old, &serde_json::from_str(FORM)?),
-        "form_before_typing_new": decide(&new, &serde_json::from_str(FORM)?),
-        "order_sync_new": decide(&new, &serde_json::from_str(SYNC)?),
-        "explicit_reset_new": decide(&new, &serde_json::from_str(RESET)?),
-        "unowned_background_new": decide(&new, &serde_json::from_str(NO_OWNERSHIP)?)
+        "mode": "engine smoke test; no model",
+        "before": before, "after": after,
+        "rollback_restored": context(store)? == before
     }))
 }
 
@@ -152,14 +155,16 @@ fn run(args: &[String]) -> AnyResult<()> {
             let mut file = fs::OpenOptions::new().write(true).create_new(true).open(target)?;
             file.write_all(&bytes)?;
         }
-        [cmd, signal] if cmd == "decide" => {
-            let id = active_id(&store)?;
-            let (pack, _) = load(&store, &id)?;
-            let signal = serde_json::from_slice(&read_limited(Path::new(signal))?)?;
-            print_json(&serde_json::json!({"digest":id,"decision":decide(&pack,&signal)}))?;
+        [cmd] if cmd == "context" => print_json(&context(&store)?)?,
+        [cmd, source, target] if cmd == "migrate" => {
+            let pack = migrate_legacy(&read_limited(Path::new(source))?)?;
+            let payload = serde_json::to_vec_pretty(&pack)?;
+            let mut file = fs::OpenOptions::new().write(true).create_new(true).open(target)?;
+            file.write_all(&payload)?;
+            println!("{}", hash(&payload));
         }
         [cmd] if cmd == "demo" => demo(&store)?,
-        _ => return Err("usage: deltacore [--store DIR] <digest FILE | import FILE SHA256 | activate SHA256 | active | export FILE | decide SIGNAL_FILE | demo>".into()),
+        _ => return Err("usage: deltacore [--store DIR] <digest FILE | import FILE SHA256 | activate SHA256 | active | export FILE | context | migrate LEGACY_FILE NEW_FILE | demo>".into()),
     }
     Ok(())
 }
@@ -181,15 +186,9 @@ mod tests {
     }
 
     #[test]
-    fn new_snapshot_transfers_and_respects_negative_control() {
-        let old = parse(OLD).unwrap();
-        let new = parse(NEW).unwrap();
-        let signal = serde_json::from_str(FORM).unwrap();
-        assert_eq!(decide(&old, &signal), Decision::NoRecommendation);
-        assert_eq!(decide(&new,&signal), Decision::KeepUserState);
-        assert_eq!(decide(&new,&serde_json::from_str(SYNC).unwrap()), Decision::KeepUserState);
-        assert_eq!(decide(&new,&serde_json::from_str(RESET).unwrap()), Decision::NoRecommendation);
-        assert_eq!(decide(&new,&serde_json::from_str(NO_OWNERSHIP).unwrap()), Decision::NoRecommendation);
+    fn accepts_new_policy_without_engine_changes() {
+        let p = br#"{"schema":2,"name":"unseen-domain","parent":null,"policy":"Keep an explicit grant separate from a temporary request."}"#;
+        assert_eq!(parse(p).unwrap().name,"unseen-domain");
     }
 
     #[test]
@@ -201,9 +200,9 @@ mod tests {
         assert_eq!(active_id(&dir).unwrap(),a);
         activate(&dir,&b).unwrap();
         assert_eq!(active_id(&dir).unwrap(),b);
-        assert_eq!(load(&dir,&b).unwrap().0.mode,Mode::Ownership);
+        assert_eq!(context(&dir).unwrap()["policy"], parse(NEW).unwrap().policy);
         activate(&dir,&a).unwrap();
-        assert_eq!(load(&dir,&active_id(&dir).unwrap()).unwrap().0.mode,Mode::TextMatch);
+        assert_eq!(context(&dir).unwrap()["policy"], parse(OLD).unwrap().policy);
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -230,5 +229,14 @@ mod tests {
         let mut pack: serde_json::Value = serde_json::from_slice(OLD).unwrap();
         pack["command"] = serde_json::json!("anything");
         assert!(parse(&serde_json::to_vec(&pack).unwrap()).is_err());
+    }
+
+    #[test]
+    fn legacy_migration_is_explicit_and_tracks_original_bytes() {
+        let old = br#"{"schema":1,"name":"legacy","parent":null,"mode":"ownership","principle":"Preserve edits.","when":"Background refresh.","unless":"Explicit reset."}"#;
+        assert!(parse(old).is_err());
+        let migrated = migrate_legacy(old).unwrap();
+        assert_eq!(migrated.parent.unwrap(), hash(old));
+        assert!(migrated.policy.contains("Preserve edits."));
     }
 }

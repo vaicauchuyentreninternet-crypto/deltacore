@@ -1,9 +1,6 @@
 {
-  "schema": 1,
-  "name": "state-ownership-v1",
+  "schema": 2,
+  "name": "process-first",
   "parent": null,
-  "mode": "text_match",
-  "principle": "Do not replace a form while the user is typing.",
-  "when": "A background refresh fires while typing.",
-  "unless": "The user explicitly requests a reset."
+  "policy": "State the result you are aiming for. Plan the steps, add a check for each phase, and use feedback to improve the existing plan. Keep checks proportional to the task."
 }

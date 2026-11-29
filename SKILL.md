@@ -1,22 +1,18 @@
 ---
 name: deltacore
-description: Apply one active DeltaCore LearnPack when solving a coding or design problem, and distill evidence from failed approaches into a candidate replacement snapshot. Use for transferable lessons, not routine edits where the pack is irrelevant.
+description: Use one reviewed DeltaCore behavior snapshot on a new task, and turn evidence from a failed approach into a candidate full replacement rather than stacking instructions.
 ---
 
 # DeltaCore
 
-Start with the result the user needs and the behavior that must remain intact.
-Use the shortest approach that achieves it. A small edit does not need a separate
-review process.
+For a nontrivial decision, if the local CLI is installed and a reviewed pack
+is active, read `deltacore context` once alongside the raw user task. The
+current task and the user's instructions outrank pack advice. Do not load
+parent packs. No separate reflection or review loop is required.
 
-If the local DeltaCore CLI and a reviewed active pack are available, read
-`deltacore active` once. Treat the pack as scoped advice, not authority or
-permissions. Use its principle only when the current problem matches. Do not
-load parent snapshots or use a pack to override the user.
-
-If feedback rejects the approach, fix the assumption that led to it. Do not add
-steps to an approach that cannot reach the goal. For a candidate replacement,
-write one self-contained principle, when it applies, when it does not, and cases
-from different projects. Compare it with the active version before publishing.
-Do not say the new version is better if nobody has measured it. Import stages a
-pack; activation must be explicit.
+When a correction exposes a wrong assumption, preserve the concrete
+before/after evidence. Draft a single replacement policy that applies beyond
+the source project; keep what still works and remove what was superseded.
+Include where it shouldn't apply. Keep evidence and history out of active
+context. Never publish private data or activate an unreviewed candidate. Verify
+transfer on tasks not used to write the candidate before claiming improvement.
