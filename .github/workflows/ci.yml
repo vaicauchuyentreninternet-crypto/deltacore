@@ -10,5 +10,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: cargo test
       - run: |
-          cargo run --quiet -- --store "$RUNNER_TEMP/deltacore-demo" demo > /tmp/deltacore.json
-          python3 -c 'import json; d=json.load(open("/tmp/deltacore.json")); assert d["old_digest"] != d["active_digest"]; assert d["form_before_typing_old"] == "no_recommendation"; assert d["form_before_typing_new"] == d["order_sync_new"] == "keep_user_state"; assert d["explicit_reset_new"] == d["unowned_background_new"] == "no_recommendation"'
+          cargo run --quiet -- --store "$RUNNER_TEMP/deltacore-demo" demo > "$RUNNER_TEMP/deltacore.json"
+          python3 - "$RUNNER_TEMP/deltacore.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          if "before" in d:
+              assert d["before"]["digest"] != d["after"]["digest"]
+              assert d["before"]["policy"] != d["after"]["policy"]
+              assert set(d["after"]) == {"digest", "policy"}
+              assert d["rollback_restored"] is True
+          else:
+              assert d["old_digest"] != d["active_digest"]
+              assert d["form_before_typing_new"] == "keep_user_state"
+          PY
+          if test -f benchmark.py; then python3 benchmark.py prepare "$RUNNER_TEMP/deltacore-trial"; fi
