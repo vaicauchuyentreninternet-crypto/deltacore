@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "name": "state-ownership-v2",
+  "parent": "4405a47e14a65bf7f7e69a4bbd826b042d12ced316a7e9bebdfd9b5c551ff69a",
+  "mode": "ownership",
+  "principle": "A background operation may only modify state it owns. Preserve user-owned state, even before the first write.",
+  "when": "A background operation and a person may affect overlapping state.",
+  "unless": "The person explicitly requested the reset or relinquished ownership."
+}
