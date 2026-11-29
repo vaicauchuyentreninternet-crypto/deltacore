@@ -1,0 +1,14 @@
+name: Rust checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+      - run: |
+          cargo run --quiet -- --store "$RUNNER_TEMP/deltacore-demo" demo > /tmp/deltacore.json
+          python3 -c 'import json; d=json.load(open("/tmp/deltacore.json")); assert d["old_digest"] != d["active_digest"]; assert d["form_before_typing_old"] == "no_recommendation"; assert d["form_before_typing_new"] == d["order_sync_new"] == "keep_user_state"; assert d["explicit_reset_new"] == d["unowned_background_new"] == "no_recommendation"'
