@@ -38,6 +38,10 @@ Chỉ giữ bài học nếu nó thay đổi một việc AI sẽ làm ở lần
 
 CLI viết bằng Rust là phần tùy chọn. Nó kiểm tra tệp và mã SHA-256, nhập gói mà chưa kích hoạt, và cho phép chuyển về bản trước. Lệnh dùng nằm ở [phần CLI](#optional-rust-cli).
 
+## Tiếp tục tác vụ dài
+
+[Tùy chọn lưu và khôi phục trạng thái](CONTEXT_WORKFLOW.md) dùng ghi chú ngắn, checkpoint và nhật ký cục bộ, tham khảo Anthropic. Phần chọn đường và chuyển bài học bằng LearnPack giữ nguyên.
+
 ## Đã kiểm chứng gì?
 
 [CI](https://github.com/vaicauchuyentreninternet-crypto/deltacore/actions/runs/46221071832) đã kiểm tra việc đổi gói và quay về bản cũ. Trong một lần so sánh trên 5 việc, cả hai agent đều đạt các yêu cầu kiểm tra được. Ở một việc, agent dùng DeltaCore phát hiện lỗi ngay ở bước xem trước, trước khi tới bước phê duyệt cuối. Chưa đủ dữ liệu để kết luận chất lượng tốt hơn nói chung, chạy nhanh hơn hay dùng ít token hơn.
@@ -119,6 +123,10 @@ The commands are `digest FILE`, `import FILE SHA256`, `activate SHA256`,
 select a store. Before importing a downloaded pack, compare its digest with a
 trusted release source and review its guidance. When the agent uses an active
 CLI pack, it does not also load the bundled pack.
+
+### Long-running tasks
+
+The optional [context workflow](CONTEXT_WORKFLOW.md) adds a local journal and bounded handoffs, informed by Anthropic’s work. It does not change the original DeltaCore decision rules or LearnPack.
 
 ### Current status
 

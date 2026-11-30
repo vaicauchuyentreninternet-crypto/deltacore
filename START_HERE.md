@@ -10,3 +10,5 @@ Nếu đang dùng lõi Rust, giữ nguyên lệnh `import`, `activate`, `context
 Nếu sửa xong mà người dùng vẫn nhắc lại cùng một mục tiêu, xem lại hướng làm trước khi sửa tiếp. Gói đề xuất để riêng, không tự kích hoạt. Trên công cụ chỉ có chat, AI có thể trả nội dung JSON để bạn tự lưu; việc đóng tab không chạy skill.
 
 Bản này là skill và gói học có thể chuyển giữa agent. Nó không tự huấn luyện model và chưa chứng minh giúp agent chạy nhanh hơn.
+
+Tác vụ dài có thể dùng [quy trình trạng thái tùy chọn](CONTEXT_WORKFLOW.md). Nó không thay LearnPack mặc định.
