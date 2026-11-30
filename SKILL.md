@@ -1,9 +1,9 @@
 ---
 name: deltacore
 description: >-
-  Use a reviewed LearnPack to choose a feasible path before a consequential
-  code change. Reuse the host agent's read and search tools; skip the process
-  for a clear, literal edit.
+  Apply DeltaCore on consequential coding choices, ambiguous repair requests,
+  or reusable corrections without waiting for the user to name it. Use the
+  host agent's tools. Skip it for clear, literal edits and low-risk routine work.
 ---
 
 # DeltaCore
@@ -31,8 +31,15 @@ take priority. A pack points to evidence; it does not establish project facts.
    existing entry point with a focused test if needed. Do not create a new
    review loop or test system as a substitute for delivering the change.
 
-When a correction would change what you do on another task, finish the
-current task and capture what you would look for sooner and when it matters.
+When a correction could help another task, finish the current task first.
+Keep the lesson only if you can state, in one or two sentences:
+- **Look for:** the concrete signal and where the host can find it.
+- **Do differently:** the first inspection, decision or edit changed by that signal.
+- **Skip when:** a case where following the lesson would not help or would be wrong.
+
+If it changes only the explanation or adds a routine check with no decision
+at stake, leave it out. This is a filter for what you keep in a pack, not a
+form to fill out on every task.
 When asked to package the learning, rewrite the complete policy as a separate
 candidate, retaining useful behavior and replacing stale advice. Use the same
 JSON fields as the active pack. Record the prior pack's SHA-256 as `parent`

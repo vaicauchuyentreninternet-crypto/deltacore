@@ -1,87 +1,74 @@
 # DeltaCore
 
-**Learn a better way to solve the problem. Replace the old way.**
+**Make a correction change what your agent does next time.**
 
-A Rust engine plus a portable LearnPack for coding and general-purpose agents.
-A correction should help with an unfamiliar task, not just explain how the last
-project was fixed. The agent sees one complete behavior snapshot, not a history
-of accumulated rules.
+An agent fixes a mistake in one project, then makes the same kind of mistake in
+the next. DeltaCore turns the correction into a portable **LearnPack** that
+tells the agent what evidence to look for before choosing a fix. It uses the
+agent's existing tools and keeps one active policy rather than stacking rules.
 
-## Start here
+## Try it
 
-- **Read why it exists:** [The DeltaCore field note on Medium](https://medium.com/@thienvunguyen131/my-ai-agent-kept-adding-steps-to-a-plan-that-couldnt-work-5f7f782c2ef1).
-- **Try the CLI:** run the [local demo](#whats-different-in-v02). It needs Rust, but no model account or API key.
-- **Use without Rust:** [download DeltaCore Portable](DeltaCore-Portable.zip) and follow [START_HERE.md](START_HERE.md). The skill uses your agent’s existing tools.
-- **Check the evidence:** [GitHub Actions run #3](https://github.com/vaicauchuyentreninternet-crypto/deltacore/actions/runs/46221071832) verified snapshot replacement and rollback. No measured improvement on unseen projects has been published.
+1. [Download DeltaCore Portable](DeltaCore-Portable.zip) and unzip it.
+2. Put the `deltacore/` folder where your agent loads skills. If it has no skill
+   installer, give it [SKILL.md](SKILL.md) and [learnpack.json](learnpack.json)
+   together as context. No Rust or extra code reader is needed.
+3. Give the agent a real task. For a clear edit, it should do just that edit.
+   For a choice where a wrong assumption would cause rework, it should use
+   DeltaCore without waiting for you to name it, if the host supports automatic
+   skill selection.
 
-### Quick start for agents
+See [START_HERE.md](START_HERE.md) for replacing and rolling back a pack.
 
-For a client that supports project-local Agent Skills in `.agents/skills/`, copy the skill from your reviewed DeltaCore checkout into the **target project**. Run the following from that target project, replacing the example path with your checkout:
+## What makes a lesson worth keeping?
 
-```sh
-DELTACORE=/path/to/deltacore
-mkdir -p .agents/skills/deltacore
-cp -n "$DELTACORE/SKILL.md" "$DELTACORE/learnpack.json" .agents/skills/deltacore/
-```
+A lesson should answer three practical questions:
 
-This copies the skill and one default LearnPack to the target project. An active CLI pack, when configured, replaces the bundled policy rather than stacking with it. Follow [Use the active snapshot](#use-the-active-snapshot) only if you want the Rust CLI. If your client does not support installing skills, give it the skill text and one reviewed policy as context. The [example replacement pack](learnpack-preview-candidate.json) is a candidate, not the default.
+- **What should the agent look for?** Name a signal it can find with its tools.
+- **What does that change?** The evidence should change a read, a decision, or
+  the first edit. If it changes only the explanation, leave it out.
+- **When should it skip the lesson?** Name a case where applying it would waste
+  time or produce the wrong result.
 
-## What's different in v0.2
+**Example.** A preview said a change passed, but the final approval rejected
+the same evidence. The lesson is not “check previews more.” When both steps
+promise the same decision, read both call sites and find the requirement they
+should share before changing either one. Skip this lesson when the preview is
+intentionally allowed to be more permissive.
 
-The first prototype hard-coded the decision in Rust and fed two renamed copies
-of the same input to the demo. That tested loading, not transfer. This version
-removes the hard-coded choices. Rust verifies and selects the snapshot; the
-host agent receives the active policy and the **raw task**. An entirely new
-policy can be imported without a source change or predefined task labels.
+[View the example replacement pack](learnpack-preview-candidate.json) for a
+complete policy, not a patch layered over the default. Review a candidate
+before replacing the active pack; the example is not activated by default.
+
+## Optional Rust CLI
+
+The CLI validates pack format and digest, imports without activating, and
+allows switching back to an earlier pack. It does not judge whether a lesson
+is correct. Try it with an unused local store:
 
 ```sh
 cargo test
 cargo run -- --store demo-store demo
 ```
 
-This deterministic smoke test shows replacement and rollback. It does not call
-a model or establish that the policy improves an agent.
+For a reviewed pack, use `digest FILE`, `import FILE SHA256`, `activate SHA256`,
+`context`, and `export NEW_FILE`. Put `--store DIR` before the command to use a
+specific store. For a downloaded pack, get the expected digest from a trusted
+release source independently and review its policy. With an active CLI pack,
+the agent uses its policy **instead of** the bundled file, never both.
 
-## Use the active snapshot
+## Evidence and limits
 
-```sh
-id=$(cargo run --quiet -- digest pack-v2.json)
-cargo run --quiet -- import pack-v2.json "$id"
-cargo run --quiet -- activate "$id"
-cargo run --quiet -- context
-```
+[CI](https://github.com/vaicauchuyentreninternet-crypto/deltacore/actions/runs/46221071832)
+verified switching packs and rolling back. In one small five-task comparison,
+both agents met the requirements that could be checked; DeltaCore caught a
+mismatch earlier in one case. That does not demonstrate a general advantage,
+fewer tokens, or a faster workflow. The skill guides decisions; it cannot
+guarantee that the host follows it or automatically train the model.
+`benchmark.py` is an optional starter for comparisons, not a per-task step.
 
-For a downloaded pack, obtain the expected digest from a separately trusted
-release source; computing a digest of an unknown download does not authenticate
-it. Review the policy before activating it. Import does not activate or execute
-anything. The agent's existing permissions and user requirements always win.
-`context` contains only the current policy and digest, never its ancestors.
+Share a complete replacement policy only after review. Keep private code,
+logs and conversations out of shared packs. Include one example where the
+lesson changes the first move and one where it should be ignored.
 
-To move a v0.1 pack forward, use `migrate OLD_JSON NEW_JSON` and review the new
-file before import. Migration extracts the descriptive prose and records the
-source digest; it does not emulate v0.1's hard-coded commands. The original
-bytes and previous implementation remain separate. See [SKILL.md](SKILL.md).
-
-## Measure transfer, not just loading
-
-```sh
-python3 benchmark.py prepare trial
-# Run each prompts.json item once, in a fresh context, with the same model and
-# budget. Put the actual first answers in blind-review.json or a copy.
-# An independent reviewer fills "checks" without viewing private-key.json.
-python3 benchmark.py score trial trial/graded.json
-```
-
-The starter covers unrelated raw tasks and a negative control where only a small
-revision is called for. The labels appear only after reviewing. Record the model,
-token use and latency separately and report prompt overhead. The included cases
-are public smoke cases, **not held-out evidence** once seen: use cases written by
-someone who hasn't seen the pack and keep them out of the learning data. No model
-results are shipped with this version. No model training is implemented.
-
-## Contribute
-
-Send a synthetic or properly licensed correction and a complete replacement
-policy. Show one different project where it helps and one case where applying it
-would be wrong. Do not include private conversations, credentials, or client
-code. Better results on fresh tasks matter more than a longer policy.
+[Project field note on Medium](https://medium.com/@thienvunguyen131/my-ai-agent-kept-adding-steps-to-a-plan-that-couldnt-work-5f7f782c2ef1)
