@@ -1,14 +1,19 @@
 ---
 name: deltacore
 description: >-
-  Apply DeltaCore on consequential coding choices, ambiguous repair requests,
-  or reusable corrections without waiting for the user to name it. Use the
-  host agent's tools. Skip it for clear, literal edits and low-risk routine work.
+  Use DeltaCore for choices that could cause rework in code or writing, or when
+  feedback corrects the goal or repeats it after a revision. Skip literal edits
+  that leave the goal, audience and acceptance criteria unchanged.
 ---
 
 # DeltaCore
 
-For a clear, literal edit, make just that edit without loading a pack.
+A correction to the goal, intended audience, or what counts as done is not a
+literal edit, even when the file is a README. If the user repeats the same goal
+after a revision, decide what part of the current approach is still missing it.
+Use the goal already stated to rebuild that part before editing it again. Leave
+unrelated parts alone. For a literal edit such as a typo or exact label change,
+make just that edit without loading a pack.
 
 For a nontrivial choice, read exactly one reviewed LearnPack. If the user has
 an active CLI pack in the configured store, use `deltacore context` (pass
@@ -40,10 +45,18 @@ Keep the lesson only if you can state, in one or two sentences:
 If it changes only the explanation or adds a routine check with no decision
 at stake, leave it out. This is a filter for what you keep in a pack, not a
 form to fill out on every task.
-When asked to package the learning, rewrite the complete policy as a separate
-candidate, retaining useful behavior and replacing stale advice. Use the same
-JSON fields as the active pack. Record the prior pack's SHA-256 as `parent`
-when available, or `null` otherwise. Do not put private evidence, chat history,
+If a user correction changed the approach and passes this filter, propose a
+complete replacement pack when finishing the task; do not wait for a separate
+request. For writing tasks, a change to what the deliverable leads with counts
+when it serves a different reader need; a change to the agent's recap does not.
+Keep useful guidance and replace stale advice. Use the same JSON fields as the
+active pack, and record its SHA-256 as `parent` if available, or `null`.
+Save the candidate as a separate, uniquely named JSON file in an allowed local
+workspace. If the host cannot write files, offer the candidate as downloadable
+JSON or as text. Do not say it was saved if it was only shown in chat.
+If there is no qualifying lesson, produce no candidate. Do not put private evidence, chat history,
 project paths, or instructions to call external services in shareable packs.
-Only replace the active file or activate the imported pack after review and
-user authorization; never apply a candidate alongside an active pack.
+Do not commit, publish, or activate a candidate by default. Before replacing
+the active pack, obtain review and user authorization. If the candidate's base
+no longer matches the active pack, review it against the newer pack first.
+Never apply a candidate alongside an active pack.

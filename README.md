@@ -34,7 +34,7 @@ Giữ tệp gốc trên máy. Bản trong Project không tự đồng bộ về 
 
 ## Cập nhật và quay về bản cũ
 
-Chỉ giữ bài học nếu nó thay đổi một việc AI sẽ làm ở lần sau. Xem lại LearnPack mới rồi dùng nó thay toàn bộ bản cũ, không nạp hai bản cùng lúc. Giữ bản cũ để khôi phục khi cần. [Gói ví dụ](learnpack-preview-candidate.json) chưa bật mặc định. Xem [hướng dẫn cập nhật](START_HERE.md); không đưa mã riêng, nhật ký hay nội dung chat vào gói chia sẻ.
+Chỉ giữ bài học nếu nó thay đổi một việc AI sẽ làm ở lần sau. Xem lại LearnPack mới rồi dùng nó thay toàn bộ bản cũ, không nạp hai bản cùng lúc. Giữ bản cũ để khôi phục khi cần. [Gói ví dụ](learnpack-preview-candidate.json) và [gói đề xuất về cách mở tài liệu](learnpack-reader-need-candidate.json) chưa bật mặc định. Xem [hướng dẫn cập nhật](START_HERE.md); không đưa mã riêng, nhật ký hay nội dung chat vào gói chia sẻ.
 
 CLI viết bằng Rust là phần tùy chọn. Nó kiểm tra tệp và mã SHA-256, nhập gói mà chưa kích hoạt, và cho phép chuyển về bản trước. Lệnh dùng nằm ở [phần CLI](#optional-rust-cli).
 
@@ -42,7 +42,7 @@ CLI viết bằng Rust là phần tùy chọn. Nó kiểm tra tệp và mã SHA-
 
 [CI](https://github.com/vaicauchuyentreninternet-crypto/deltacore/actions/runs/46221071832) đã kiểm tra việc đổi gói và quay về bản cũ. Trong một lần so sánh trên 5 việc, cả hai agent đều đạt các yêu cầu kiểm tra được. Ở một việc, agent dùng DeltaCore phát hiện lỗi ngay ở bước xem trước, trước khi tới bước phê duyệt cuối. Chưa đủ dữ liệu để kết luận chất lượng tốt hơn nói chung, chạy nhanh hơn hay dùng ít token hơn.
 
-Bản hiện tại cập nhật LearnPack thủ công. Chưa tự ghi bài học khi kết thúc phiên, chưa tự chọn bản thay thế và không huấn luyện lại mô hình.
+Khi một góp ý đổi cách làm, skill có thể tạo LearnPack đề xuất cuối tác vụ nếu AI đã nạp skill. AI để gói đề xuất riêng và chỉ dùng gói đang hoạt động. Việc thay gói vẫn cần người dùng duyệt; đóng tab không tự lưu bài học. DeltaCore không huấn luyện lại mô hình.
 
 ---
 
@@ -99,7 +99,7 @@ explains its work, leave it out.
 Review the next pack as a complete replacement rather than adding it on top of
 the old one. Keep one pack active and archive the previous version for rollback.
 The [preview example](learnpack-preview-candidate.json) shows a replacement
-pack; it is not enabled by default. See [START_HERE.md](START_HERE.md) for the
+pack. The [reader-need candidate](learnpack-reader-need-candidate.json) is another example. Neither is enabled by default. See [START_HERE.md](START_HERE.md) for the
 manual update. Remove private code, logs, and conversations before sharing a
 pack.
 
@@ -128,6 +128,4 @@ met the requirements we could check. On one task, the agent using DeltaCore
 also rejected an invalid preview before the final approval step. We have not
 established a general improvement in quality, speed, or token use.
 
-The current release supports manual pack updates. It does not capture lessons
-automatically when a session ends, promote new packs on its own, or train the
-underlying model. [Project field note](https://medium.com/@thienvunguyen131/my-ai-agent-kept-adding-steps-to-a-plan-that-couldnt-work-5f7f782c2ef1).
+When a correction changes the approach, a host following the skill can produce a separate candidate LearnPack at task completion. The active pack stays unchanged until a user approves the replacement. Closing a chat does not run the skill, and DeltaCore does not train the underlying model. [Project field note](https://medium.com/@thienvunguyen131/my-ai-agent-kept-adding-steps-to-a-plan-that-couldnt-work-5f7f782c2ef1).
