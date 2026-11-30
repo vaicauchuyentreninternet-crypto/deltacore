@@ -4,11 +4,17 @@
 
 ## Vì sao có DeltaCore?
 
-Bạn vừa mất vài vòng để chỉ cho AI vì sao một cách sửa không đúng. Sang cuộc trò chuyện mới hoặc đổi công cụ, AI lại chọn cách cũ. Bạn phải giải thích lại, dù bài học từ lần trước vẫn áp dụng được.
+Bạn giao một dự án cho AI. Nó dựng bản đầu, bạn kiểm thử, phát hiện chỗ sai rồi yêu cầu sửa. Bản tiếp theo lại phải kiểm và sửa. Sang dự án mới, vòng lặp bắt đầu lại, kể cả với những lỗi và những góp ý bạn từng giải thích. Phần tốn thời gian và token là phải làm lại những thứ lẽ ra có thể làm đúng hơn ngay từ đầu.
 
-Ví dụ, màn hình xem trước báo một thay đổi hợp lệ, nhưng tới bước xác nhận thì hệ thống từ chối. Nếu hai bước phải cho cùng kết quả với cùng dữ liệu, hãy đọc điều kiện của cả hai trước khi sửa một bên. Nếu màn hình xem trước chỉ báo bản nháp đã sẵn sàng để duyệt, việc hai bước cho kết quả khác nhau có thể là đúng.
+DeltaCore được xây để chuyển bài học từ những lần sửa đó sang dự án sau. Điều đáng giữ là **cách chọn hướng làm và tiêu chuẩn để biết kết quả đã đạt**: người dùng muốn gì, vì sao tiêu chuẩn đó quan trọng, và nó phải thay đổi quyết định nào trước khi viết. Skill dùng những bài học này cùng dữ kiện của dự án mới để chọn đường tới kết quả. Mục tiêu là bản đầu đúng yêu cầu và sát gu người dùng hơn, ít vòng sửa và ít token hơn, trong khi vẫn kiểm thử những gì cần kiểm.
 
-DeltaCore giúp lưu những bài học kiểu này vào một tệp gọi là **LearnPack**: dấu hiệu cần tìm, việc nên làm khác đi và khi nào không nên áp dụng. Bạn có thể đưa cùng tệp đó cho AI khác mà không cần chuyển cả lịch sử chat.
+Ví dụ, bạn yêu cầu bỏ chữ thừa ở phần giới thiệu portfolio, nhưng AI bỏ luôn hiệu ứng radar bạn muốn giữ. Bài học dùng lại được là khi rút gọn nội dung, hãy xác định phần nào phải giữ nguyên trước khi sửa. Sang một trang khác, AI áp dụng cách phân biệt đó vào trang mới, không bê nguyên hiệu ứng radar hay nội dung cũ sang.
+
+### Chia sẻ để người sau làm tiếp
+
+Các bài học nằm trong **LearnPack**, một tệp có thể xuất, mang sang máy khác hoặc đưa cho AI khác cùng với skill. Tệp mang theo cách làm và tiêu chuẩn đã đúc kết; không cần đi kèm lịch sử chat, mã nguồn riêng hay bối cảnh của dự án cũ.
+
+Người khác có thể nhập một gói được chia sẻ, xem phần nào hợp với mình rồi phát triển thành bản mới. Mỗi bản đã duyệt thay thế bản đang dùng, thay vì chất thêm một lớp quy tắc. Đó là cách cộng đồng có thể kế thừa công sức của nhau mà không phải bắt đầu lại từ đầu.
 
 ## Cách dùng
 
@@ -42,11 +48,17 @@ Bản hiện tại cập nhật LearnPack thủ công. Chưa tự ghi bài học
 
 ### Why DeltaCore?
 
-You spend a few rounds showing an AI why a fix is wrong. In a new chat or a different tool, it makes the same choice and you have to explain it again.
+You give an AI agent a project. It builds a first version, you test it, find what is wrong, and ask for a fix. Then you test and fix it again. On the next project, even familiar mistakes can restart that loop. Repeating work the agent could have done better on the first pass costs time and tokens.
 
-Suppose a preview accepts a change that the final step rejects. If both steps promise the same decision on the same input, read both decision paths before editing either one. If the preview only checks whether a draft is ready for review, the difference may be intentional.
+DeltaCore is designed to carry useful lessons from those corrections into later projects. It records how to choose an approach and what counts as done: what the user values, why it matters, and which decision should change before work starts. The skill uses those lessons alongside evidence from the new project. The goal is a first version closer to the user's requirements and taste, with fewer rounds of rework and lower token use. Testing still has a role.
 
-DeltaCore records that kind of lesson in a **LearnPack**: what to look for, what to do differently, and when to skip it. You can give the same pack to another agent without transferring your chat history.
+For example, you ask an agent to remove extra copy from a portfolio intro, and it removes the radar animation you meant to keep. The reusable lesson is to identify what must stay before simplifying the content. On a different site, the agent can use that distinction without copying the old animation or text.
+
+### Share what worked
+
+A **LearnPack** is an exportable file. Give it and the skill to another agent, move them to another machine, or share a pack with another person. The pack carries practical decisions and quality standards without needing old chats, private source code, or project-specific history.
+
+Someone else can import a shared pack, review what fits their work, and build a new version from it. A reviewed version replaces the active pack instead of adding another layer of rules. This is how people can build on each other's work rather than start from scratch.
 
 ### Use it with an agent
 
