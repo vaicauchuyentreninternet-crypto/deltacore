@@ -2,11 +2,13 @@
 
 [English version](#english)
 
-## Vì sao có DeltaCore?
+## Mất bao nhiêu vòng để có một bản đúng ý?
 
-Bạn giao một dự án cho AI. Nó dựng bản đầu, bạn kiểm thử, phát hiện chỗ sai rồi yêu cầu sửa. Bản tiếp theo lại phải kiểm và sửa. Sang dự án mới, vòng lặp bắt đầu lại, kể cả với những lỗi và những góp ý bạn từng giải thích. Phần tốn thời gian và token là phải làm lại những thứ lẽ ra có thể làm đúng hơn ngay từ đầu.
+AI dựng xong bản đầu. Bạn mở lên, thử và thấy nó đi sai hướng. Bạn giải thích, đợi nó sửa, rồi mở lên thử lại. Đến vòng thứ tư, bạn vẫn đang làm cho đúng một thứ lẽ ra có thể chốt từ bản đầu. Sang dự án tiếp theo, bạn lại phải giải thích chính điều đó.
 
-DeltaCore được xây để chuyển bài học từ những lần sửa đó sang dự án sau. Điều đáng giữ là **cách chọn hướng làm và tiêu chuẩn để biết kết quả đã đạt**: người dùng muốn gì, vì sao tiêu chuẩn đó quan trọng, và nó phải thay đổi quyết định nào trước khi viết. Skill dùng những bài học này cùng dữ kiện của dự án mới để chọn đường tới kết quả. Mục tiêu là bản đầu đúng yêu cầu và sát gu người dùng hơn, ít vòng sửa và ít token hơn, trong khi vẫn kiểm thử những gì cần kiểm.
+**DeltaCore được xây để giảm những vòng làm lại mà bạn đã từng mất công giải quyết.** Sau một lần sửa, điều đáng giữ là lý do bản trước chưa đạt và quyết định nào cần thay đổi. Ở dự án sau, AI dùng bài học đó ngay khi chọn cách làm, trước khi viết. Mục tiêu là bản đầu sát yêu cầu và đúng gu hơn, để bạn dành ít thời gian và token hơn cho việc sửa lại cùng một kiểu lỗi.
+
+Kiểm thử vẫn cần. Bạn dùng nó để xác nhận kết quả và tìm lỗi mới, thay vì liên tục phát hiện lại những điều mình đã dạy AI.
 
 Ví dụ, bạn yêu cầu bỏ chữ thừa ở phần giới thiệu portfolio, nhưng AI bỏ luôn hiệu ứng radar bạn muốn giữ. Bài học dùng lại được là khi rút gọn nội dung, hãy xác định phần nào phải giữ nguyên trước khi sửa. Sang một trang khác, AI áp dụng cách phân biệt đó vào trang mới, không bê nguyên hiệu ứng radar hay nội dung cũ sang.
 
@@ -46,11 +48,13 @@ Bản hiện tại cập nhật LearnPack thủ công. Chưa tự ghi bài học
 
 ## English
 
-### Why DeltaCore?
+### How many rounds does it take to get a version you'd keep?
 
-You give an AI agent a project. It builds a first version, you test it, find what is wrong, and ask for a fix. Then you test and fix it again. On the next project, even familiar mistakes can restart that loop. Repeating work the agent could have done better on the first pass costs time and tokens.
+The AI builds a first version. You try it and realize it went in the wrong direction. You explain what needs to change, wait for a revision, and test again. By round four, you're still fixing something that could have been settled before the first version. On the next project, you have to explain the same thing again.
 
-DeltaCore is designed to carry useful lessons from those corrections into later projects. It records how to choose an approach and what counts as done: what the user values, why it matters, and which decision should change before work starts. The skill uses those lessons alongside evidence from the new project. The goal is a first version closer to the user's requirements and taste, with fewer rounds of rework and lower token use. Testing still has a role.
+**DeltaCore is built to cut rework you've already done once.** A useful correction captures why the first result missed and which decision should change. On the next project, the agent can use that lesson to choose an approach before it writes. The goal is a first version closer to your requirements and taste, with less time and fewer tokens spent fixing the same kind of mistake.
+
+Testing still matters. Use it to verify the result and catch new problems instead of rediscovering lessons you've already taught.
 
 For example, you ask an agent to remove extra copy from a portfolio intro, and it removes the radar animation you meant to keep. The reusable lesson is to identify what must stay before simplifying the content. On a different site, the agent can use that distinction without copying the old animation or text.
 
