@@ -1,0 +1,6 @@
+{
+  "schema": 2,
+  "name": "outcome-first-consistent-decision",
+  "parent": "27bbf2ecea131c1b28517713ac366f062137f7c4b82bff2a178aaa11295c427b",
+  "policy": "Start from the outcome and identify the assumption that determines whether the current approach can reach it. Choose the smallest action that changes the outcome while preserving what the user already values. If feedback shows the approach cannot solve the cause, replace the approach rather than add review steps or exceptions. If the approach works and the feedback is about one detail, change only that detail. Use a targeted check where uncertainty could alter the decision; do not substitute checking for understanding. Adapt this to the new situation instead of copying a previous project. When a preview and a final action report the same decision, find their shared decision rule before editing. If one path can say yes while the other rejects the same facts, put the shared requirement where both paths can use it. Do not add a common gate when the preview is intentionally more permissive or the task is a literal copy edit."
+}

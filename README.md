@@ -11,7 +11,7 @@ of accumulated rules.
 
 - **Read why it exists:** [The DeltaCore field note on Medium](https://medium.com/@thienvunguyen131/my-ai-agent-kept-adding-steps-to-a-plan-that-couldnt-work-5f7f782c2ef1).
 - **Try the CLI:** run the [local demo](#whats-different-in-v02). It needs Rust, but no model account or API key.
-- **Use with an agent:** open [`SKILL.md`](SKILL.md) for the operating instructions and [`pack-v2.json`](pack-v2.json) for the sample policy. See the copyable setup below.
+- **Use without Rust:** [download DeltaCore Portable](DeltaCore-Portable.zip) and follow [START_HERE.md](START_HERE.md). The skill uses your agent’s existing tools.
 - **Check the evidence:** [GitHub Actions run #3](https://github.com/vaicauchuyentreninternet-crypto/deltacore/actions/runs/46221071832) verified snapshot replacement and rollback. No measured improvement on unseen projects has been published.
 
 ### Quick start for agents
@@ -21,10 +21,10 @@ For a client that supports project-local Agent Skills in `.agents/skills/`, copy
 ```sh
 DELTACORE=/path/to/deltacore
 mkdir -p .agents/skills/deltacore
-cp -n "$DELTACORE/SKILL.md" .agents/skills/deltacore/SKILL.md
+cp -n "$DELTACORE/SKILL.md" "$DELTACORE/learnpack.json" .agents/skills/deltacore/
 ```
 
-This installs the instructions in the target project, not the Rust CLI or a pack. Follow [Use the active snapshot](#use-the-active-snapshot) to build the CLI and import a trusted pack when needed. If your client cannot run commands, give it the skill text and one reviewed policy as context; this does not install a skill or enable persistence. In either case, start with a new task to test whether the policy actually transfers.
+This copies the skill and one default LearnPack to the target project. An active CLI pack, when configured, replaces the bundled policy rather than stacking with it. Follow [Use the active snapshot](#use-the-active-snapshot) only if you want the Rust CLI. If your client does not support installing skills, give it the skill text and one reviewed policy as context. The [example replacement pack](learnpack-preview-candidate.json) is a candidate, not the default.
 
 ## What's different in v0.2
 
